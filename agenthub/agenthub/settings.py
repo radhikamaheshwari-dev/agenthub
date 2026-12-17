@@ -12,6 +12,9 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 
 from pathlib import Path
 import environ
+from django.templatetags.static import static
+from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,16 +26,99 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env("SECRET_KEY")
+ENVIRONMENT = env("ENVIRONMENT", default="local")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", False)
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static",]
+
+UNFOLD = {
+    "SITE_TITLE": "AgentHub Admin",
+    "SITE_HEADER": "AgentHub",
+    "SITE_LOGO": {
+    "light": lambda request: static("images/logo.svg"),
+    "dark": lambda request: static("images/logo.svg"),
+    },
+    "ENVIRONMENT": {
+        "name": ENVIRONMENT.upper(),
+        "color": {
+            "local": "success",
+            "development": "success",
+            "staging": "warning",
+            "production": "danger",
+        }.get(ENVIRONMENT.lower(), "info"),
+        },
+
+    "COLORS": {
+        "primary": {
+            "50": "#eff6ff",
+            "100": "#dbeafe",
+            "200": "#bfdbfe",
+            "300": "#93c5fd",
+            "400": "#60a5fa",
+            "500": "#3b82f6",
+            "600": "#2563eb",
+            "700": "#1d4ed8",
+            "800": "#1e40af",
+            "900": "#1e3a8a",
+            "950": "#172554",
+        },
+    },
+
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": _("Companies"),
+                "icon": "business",
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": _("Companies"),
+                        "icon": "business",
+                        "link": reverse_lazy(
+                            "admin:company_company_changelist"
+                        ),
+                    },
+                ],
+            },
+            {
+                "title": _("Scrapper"),
+                "icon": "travel_explore",
+                "collapsible": True,
+                "items": [
+                    # Add Scrapper model links here
+                ],
+            },
+            {
+                "title": _("Chat"),
+                "icon": "chat",
+                "collapsible": True,
+                "items": [
+                    # Add Chat model links here
+                ],
+            },
+            {
+                "title": _("Agents"),
+                "icon": "smart_toy",
+                "collapsible": True,
+                "items": [
+                    # Add Agents model links here
+                ],
+            },
+        ],
+    },
+}
 
 AUTH_USER_MODEL = "accounts.User"
 # Application definition
 
 INSTALLED_APPS = [
+    'unfold',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -47,7 +133,8 @@ INSTALLED_APPS = [
     'agents',
     'chat',
     'rest_framework',
-    'rest_framework_simplejwt.token_blacklist'
+    'rest_framework_simplejwt.token_blacklist',
+    
     
 ]
 

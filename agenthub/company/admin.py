@@ -1,9 +1,10 @@
 from django.contrib import admin
 from .models import Company
+from unfold.admin import ModelAdmin
 
 
 @admin.register(Company)
-class CompanyAdmin(admin.ModelAdmin):
+class CompanyAdmin(ModelAdmin):
     list_display = (
         "name",
         "slug",
