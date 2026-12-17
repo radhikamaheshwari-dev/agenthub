@@ -24,6 +24,6 @@ urlpatterns = [
     path('api/v1/company/', include("company.api.urls")),
     path('api/v1/scrapper/', include("scrapper.api.urls")),
     path('api/v1/support/', include("support.api.urls")),
-    path('api/v1/auth/', include("auth.api.urls")),
+    path('api/v1/auth/user/', include("auth.api.urls")),
 
 ]

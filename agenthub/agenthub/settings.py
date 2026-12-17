@@ -27,7 +27,7 @@ SECRET_KEY = env("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", False)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 AUTH_USER_MODEL = "accounts.User"
 # Application definition
@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     'scrapper',
     'agents',
     'chat',
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist'
     
 ]
 
@@ -132,3 +134,23 @@ STATIC_URL = '/static/'
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+        'base.permissions.HasCompanyAccess',
+    ),
+        "DEFAULT_PAGINATION_CLASS": (
+        "base.pagination.StandardPagination"
+    ),
+
+    'PAGE_SIZE': 20,
+
+    'EXCEPTION_HANDLER': (
+        'base.exceptions.custom_exception_handler'
+    ),
+
+}

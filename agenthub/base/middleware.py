@@ -29,5 +29,12 @@ class CompanyContextMiddleware:
             response = self.get_response(request)
             return response
         finally:
+            permission_token = getattr(
+                request, "_company_context_token", None
+            )
+
+            if permission_token is not None:
+                reset_current_company(permission_token)
+
             if token is not None:
                 reset_current_company(token)
