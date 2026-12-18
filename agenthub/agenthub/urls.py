@@ -15,8 +15,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path,include
-
+from base.admin_views import switch_admin_company
 urlpatterns = [
+    path('admin/switch-company/', switch_admin_company, name="admin-switch-company" ),
     path('admin/', admin.site.urls),
     path('api/v1/agents/', include("agents.api.urls")),
     path('api/v1/base/', include("base.api.urls")),

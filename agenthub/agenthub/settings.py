@@ -99,7 +99,13 @@ UNFOLD = {
                 "icon": "chat",
                 "collapsible": True,
                 "items": [
-                    # Add Chat model links here
+                    {
+                        "title": _("Chat Workspace"),
+                        "icon": "chat",
+                        "link": reverse_lazy(
+                            "admin:company_company_custom_dashboard"
+                        ),
+                    },
                 ],
             },
             {
@@ -155,7 +161,7 @@ ROOT_URLCONF = 'agenthub.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

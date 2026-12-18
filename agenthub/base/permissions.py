@@ -16,6 +16,10 @@ class HasCompanyAccess(BasePermission):
         if company is None:
             self.message = "Please select a company first."
             return False
+        
+        if not company.is_active:
+            self.message = "Your selected company is inactive."
+            return False
 
         if not user.companies.filter(pk=company.pk).exists():
             return False

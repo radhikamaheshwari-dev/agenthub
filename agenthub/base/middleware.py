@@ -22,8 +22,8 @@ class CompanyContextMiddleware:
                     raise PermissionDenied(
                         "You do not have access to this company."
                     )
-
-                token = set_current_company(company)
+                if company.is_active:
+                    token = set_current_company(company)
 
         try:
             response = self.get_response(request)
