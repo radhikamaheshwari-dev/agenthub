@@ -9,3 +9,4 @@ beautifulsoup4
 pypdf
 requests
 reportlab
+celery[redis]

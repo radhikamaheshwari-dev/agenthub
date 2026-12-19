@@ -15,6 +15,7 @@ import environ
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -30,7 +31,12 @@ ENVIRONMENT = env("ENVIRONMENT", default="local")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", False)
-
+CELERY_BROKER_URL = env("REDIS_URL", default="redis://localhost:6379/0")
+CELERY_TASK_ROUTES = {
+    "scrapper.tasks.ingest_request": {
+        "queue": "ingest",
+    },
+}
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static",]
@@ -92,7 +98,13 @@ UNFOLD = {
                 "icon": "travel_explore",
                 "collapsible": True,
                 "items": [
-                    # Add Scrapper model links here
+                    {
+                        "title": _("Scraping Requests"),
+                        "icon": "travel_explore",
+                        "link": reverse_lazy(
+                            "admin:scrapper_scrapingrequest_changelist"
+                        ),
+                    },
                 ],
             },
             {
@@ -248,3 +260,15 @@ REST_FRAMEWORK = {
     ),
 
 }
+
+CELERY_BEAT_SCHEDULE = {
+    "nightly-url-reingestion": {
+        "task": "scrapper.tasks.reingest_active_urls",
+        "schedule": crontab(
+            hour=2,
+            minute=0,
+        ),
+    },
+}
+
+CELERY_TIMEZONE = "Asia/Kolkata"
