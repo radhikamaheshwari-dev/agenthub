@@ -1,0 +1,48 @@
+
+{% load i18n static unfold %}
+
+<div class="flex flex-row gap-4 items-center ml-auto">
+
+    {% if environment %}
+        {% include "unfold/helpers/label.html" with text=environment.0 type=environment.1 %}
+    {% endif %}
+
+    {% action_list %}
+
+    {% if request.user.is_authenticated %}
+        {% if request.user.companies.exists %}
+            <form method="post"
+                  action="{% url 'admin-switch-company' %}"
+                  class="flex items-center gap-2">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="next"
+                       value="{{ request.get_full_path }}">
+
+                <label for="company-switcher">Company:</label>
+
+                <select id="company-switcher"
+                        name="company_id"
+                        onchange="this.form.submit()">
+
+                    {% for company in request.user.companies.all %}
+                        <option value="{{ company.pk }}"
+                            {% if request.user.current_company_id == company.pk %}
+                                selected
+                            {% endif %}>
+                            {{ company.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    {% if nav_global_side %}
+        {{ nav_global_side }}
+    {% endif %}
+
+</div>

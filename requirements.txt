@@ -1,0 +1,11 @@
+django-environ
+psycopg2-binary
+pytest
+pytest-django
+djangorestframework-simplejwt
+django-unfold
+qdrant-client
+beautifulsoup4
+pypdf
+requests
+reportlab
