@@ -18,40 +18,35 @@ class EmbeddingService:
         self.batch_size = batch_size
         self.client = get_qdrant_client()
 
-    def store(self, request, chunks):
+    
+    def store(self, request, chunk_records):
         points = []
 
-        for start in range(0, len(chunks), self.batch_size):
-            batch = chunks[start:start + self.batch_size]
+        for start in range(0, len(chunk_records), self.batch_size):
+            batch_records = chunk_records[start:start + self.batch_size]
+
+            batch_texts = [
+                chunk_record.text
+                for chunk_record in batch_records
+            ]
 
             vectors = generate_embeddings(
-                batch,
+                batch_texts,
                 task="search_document",
             )
 
-            for offset, (text, vector) in enumerate(
-                zip(batch, vectors)
-            ):
-                chunk_index = start + offset
-
-                point_id = str(
-                    uuid.uuid5(
-                        REQUEST_NS,
-                        f"{request.id}:{chunk_index}",
-                    )
-                )
-
+            for chunk_record, vector in zip(batch_records, vectors):
                 points.append(
                     models.PointStruct(
-                        id=point_id,
+                        id=str(chunk_record.qdrant_point_id),
                         vector=vector,
                         payload={
                             "company_id": request.company_id,
                             "kind": "chunk",
                             "request_id": request.id,
                             "session_id": request.session_id,
-                            "chunk_index": chunk_index,
-                            "text": text,
+                            "chunk_index": chunk_record.chunk_index,
+                            "text": chunk_record.text,
                         },
                     )
                 )
@@ -63,7 +58,7 @@ class EmbeddingService:
                 wait=True,
             )
 
-        # Remove old chunks beyond the new chunk count.
+        # Remove old Qdrant points beyond the new chunk count.
         self.client.delete(
             collection_name=COLLECTION_NAME,
             points_selector=models.FilterSelector(
@@ -90,7 +85,7 @@ class EmbeddingService:
                         models.FieldCondition(
                             key="chunk_index",
                             range=models.Range(
-                                gte=len(chunks),
+                                gte=len(chunk_records),
                             ),
                         ),
                     ],

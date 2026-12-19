@@ -1,12 +1,16 @@
 
 import hashlib
+import uuid
 
 from django.utils import timezone
 
-from scrapper.models import ScrapingRequest
+from scrapper.models import ScrapingRequest, Chunk
 from scrapper.services.parser import ParserService
 from scrapper.services.chunking import ChunkingService
 from scrapper.services.embedding_service import EmbeddingService
+
+
+REQUEST_NS = uuid.UUID("12345678-1234-5678-1234-567812345678")
 
 
 class ScrapperService:
@@ -56,7 +60,36 @@ class ScrapperService:
 
             chunks = self.chunker.split(text)
 
-            self.embedder.store(request, chunks)
+            # Save chunks in PostgreSQL before generating embeddings.
+            chunk_records = []
+
+            for chunk_index, chunk_text in enumerate(chunks):
+                point_id = uuid.uuid5(
+                    REQUEST_NS,
+                    f"{request.id}:{chunk_index}",
+                )
+
+                chunk_record, _ = Chunk.objects.update_or_create(
+                    source=request,
+                    chunk_index=chunk_index,
+                    defaults={
+                        "text": chunk_text,
+                        "token_count": len(chunk_text.split()),
+                        "qdrant_point_id": point_id,
+                    },
+                )
+
+                chunk_records.append(chunk_record)
+
+            # Physically delete obsolete rows.
+            # This also triggers the post_delete Qdrant cleanup signal.
+            Chunk.objects.filter(
+                source=request,
+                chunk_index__gte=len(chunks),
+            ).delete()
+
+            # Generate and store embeddings using the saved chunk records.
+            self.embedder.store(request, chunk_records)
 
             request.title = title
             request.content_hash = digest

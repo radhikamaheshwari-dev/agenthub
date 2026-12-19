@@ -1,6 +1,7 @@
 from django.db import models
 from base.models import CompanyBaseModel
 from chat.models import Session
+import uuid
 
 
 class KnowledgeDocument(CompanyBaseModel):
@@ -124,3 +125,33 @@ class ScrapingRequest(CompanyBaseModel):
 
     def __str__(self):
         return self.title or f"Scraping Request {self.pk}"
+
+class Chunk(CompanyBaseModel):
+    source = models.ForeignKey(
+        ScrapingRequest,
+        on_delete=models.CASCADE,
+        related_name="chunks",
+    )
+
+    chunk_index = models.PositiveIntegerField()
+
+    text = models.TextField()
+
+    token_count = models.PositiveIntegerField(default=0)
+
+    qdrant_point_id = models.UUIDField(
+        unique=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "chunk_index"],
+                name="unique_source_chunk_index",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.source_id} - Chunk {self.chunk_index}"
