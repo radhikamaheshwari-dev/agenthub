@@ -34,6 +34,7 @@ DEBUG = env.bool("DEBUG", False)
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static",]
+EMBEDDING_DIM = 768
 
 UNFOLD = {
     "SITE_TITLE": "AgentHub Admin",

@@ -6,20 +6,22 @@ from urllib.error import HTTPError, URLError
 from django.conf import settings
 
 
-def generate_embedding(text, task="search_document"):
+def generate_embeddings(texts, task="search_document"):
     """
-    Generate an embedding using Ollama's nomic-embed-text model.
+    Generate embeddings for multiple texts using Ollama.
 
-    task:
-        search_document - for knowledge documents
-        search_query    - for user search queries
+    texts: List of strings.
+    task: search_document or search_query.
     """
 
-    if not text or not text.strip():
-        raise ValueError("Text cannot be empty.")
+    if not texts:
+        return []
 
     if task not in ("search_document", "search_query"):
         raise ValueError("Invalid embedding task.")
+
+    if any(not text or not text.strip() for text in texts):
+        raise ValueError("Texts cannot be empty.")
 
     base_url = getattr(
         settings,
@@ -33,11 +35,14 @@ def generate_embedding(text, task="search_document"):
         "nomic-embed-text",
     )
 
-    input_text = f"{task}: {text}"
+    input_texts = [
+        f"{task}: {text}"
+        for text in texts
+    ]
 
     payload = {
         "model": model,
-        "input": input_text,
+        "input": input_texts,
     }
 
     request = Request(
@@ -58,14 +63,30 @@ def generate_embedding(text, task="search_document"):
 
     embeddings = result.get("embeddings")
 
-    if not embeddings or not embeddings[0]:
-        raise RuntimeError("Ollama returned no embedding.")
-
-    vector = embeddings[0]
-
-    if len(vector) != 768:
+    if not embeddings or len(embeddings) != len(texts):
         raise RuntimeError(
-            f"Expected 768 dimensions, received {len(vector)}."
+            "Ollama returned an unexpected number of embeddings."
         )
 
-    return vector
+    expected_dim = settings.EMBEDDING_DIM
+
+    for vector in embeddings:
+        if not vector or len(vector) != expected_dim:
+            raise RuntimeError(
+                f"Expected {expected_dim} dimensions."
+            )
+
+    return embeddings
+
+
+def generate_embedding(text, task="search_document"):
+    """
+    Generate an embedding for a single text.
+    """
+
+    embeddings = generate_embeddings([text], task=task)
+
+    if not embeddings:
+        raise RuntimeError("Ollama returned no embedding.")
+
+    return embeddings[0]

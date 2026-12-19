@@ -8,11 +8,14 @@ from scrapper.services.qdrant import (
 
 
 class Command(BaseCommand):
-    help = "Set up the AgentHub knowledge collection in Qdrant"
+    help = "Set up the AgentHub Qdrant knowledge collection"
 
     def handle(self, *args, **options):
         try:
-            client = create_knowledge_collection()
+            client, collection_created, indexes_created = (
+                create_knowledge_collection()
+            )
+
             collection = client.get_collection(COLLECTION_NAME)
 
         except Exception as error:
@@ -20,12 +23,23 @@ class Command(BaseCommand):
                 f"Qdrant setup failed: {error}"
             ) from error
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Qdrant collection '{COLLECTION_NAME}' is ready."
+        if not collection_created and not indexes_created:
+            self.stdout.write(
+                self.style.SUCCESS(
+                    "Everything already exists."
+                )
             )
-        )
+        else:
+            self.stdout.write(
+                self.style.SUCCESS(
+                    "Qdrant collection and payload indexes are ready."
+                )
+            )
 
         self.stdout.write(
             f"Vector size: {collection.config.params.vectors.size}"
+        )
+
+        self.stdout.write(
+            f"Payload indexes: {', '.join(collection.payload_schema.keys())}"
         )

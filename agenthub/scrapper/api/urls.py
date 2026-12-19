@@ -1,6 +1,7 @@
 from django.urls import path
-from . import views
+from scrapper.api.views import ScrapingRequestCreateView, ScrapingRequestListView
 
 urlpatterns = [
-    path('', views.scrapper_list, name='scrapper-list'),
+    path('scraping-request/create/', ScrapingRequestCreateView.as_view(), name='scrapper-request-create'),
+    path('scraping-request/list/', ScrapingRequestListView.as_view(), name="scraping-request-list"),
 ]
